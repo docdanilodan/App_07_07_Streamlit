@@ -1,0 +1,2 @@
+Metti qui eventuali file di prova da caricare nell'app.
+Per cartelle con sottocartelle, crea uno ZIP e caricalo da Streamlit.
