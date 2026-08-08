@@ -1004,8 +1004,30 @@ pip install pypdf python-docx openpyxl reportlab pillow pytesseract
     st.warning("Su Streamlit Cloud non puoi selezionare una cartella del PC: carica uno ZIP. In locale/server puoi usare il percorso cartella.")
 
 
+def require_access_password() -> bool:
+    try:
+        expected = st.secrets.get("ACCESS_PASSWORD", "")
+    except Exception:
+        expected = ""
+    if not expected:
+        return True
+    if st.session_state.get("_access_ok"):
+        return True
+    st.title("🔒 Accesso protetto")
+    pwd = st.text_input("Password di accesso", type="password")
+    if st.button("Entra"):
+        if pwd == expected:
+            st.session_state["_access_ok"] = True
+            st.rerun()
+        else:
+            st.error("Password errata.")
+    return False
+
+
 def main() -> None:
     st.set_page_config(page_title=APP_TITLE, page_icon="📊", layout="wide", initial_sidebar_state="expanded")
+    if not require_access_password():
+        return
     ensure_dirs(); init_db(); css()
     st.sidebar.markdown("## FinancePlus\n### App 07_07")
     menu = st.sidebar.radio("Menu", ["Dashboard", "Nuovo / Modifica Cliente", "Clienti e Cartelle", "Importa Documenti", "Cerca Azienda", "Email IMAP", "Report Cliente 360", "Valutazione App", "Setup e Guida"])
